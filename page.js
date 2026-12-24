@@ -81,7 +81,12 @@ $('son').addEventListener('change', () => { if (!$('son').checked) return; const
 const all = 'resona-midnight resona-light resona-mint resona-gold resona-violet resona-sunset resona-mono note-blue note-pink note-white note-neon note-disc notes-red notes-orange notes-green notes-violet notes-rainbow theme-vice theme-sakura theme-retro theme-frost theme-neon theme-depth theme-pixel theme-block theme-ramadan theme-kawaii'.split(' ');
 $('grid').innerHTML = all.map((n, i) => `<button type="button" data-n="${n}" aria-label="Icon ${i + 1} wählen"><img src="icons/${n}.svg" alt="" width="100" height="100"></button>`).join('');
 const showIcon = () => { for (const b of $('grid').children) { const y = b.dataset.n === S.icon; b.classList.toggle('y', y); b.setAttribute('aria-pressed', y); } };
-$('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { P.setIcon(b.dataset.n); const p = seen.get($('p-icon')).p; p.sc.classList.add('out'); p.inert(); } });
+// Das gewählte Icon trägt auch die Kopfleiste und der Browser-Tab
+function wearIcon() {
+  const src = `icons/${S.icon}.svg`, logo = document.querySelector('.logo img'); logo.src = src; document.querySelector('link[rel=icon]').href = src;
+  if (!calm) logo.animate([{transform: 'scale(.6) rotate(-12deg)'}, {transform: 'scale(1.18)', offset: .55}, {transform: 'none'}], {duration: 420, easing: 'ease-out'});
+}
+$('grid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { P.setIcon(b.dataset.n); wearIcon(); const p = seen.get($('p-icon')).p; p.sc.classList.add('out'); p.inert(); } });
 
 // ---------- Mini-Player unten, sobald kein Handy zu sehen ist
 const dk = $('dock'); let past = false, busy = false;

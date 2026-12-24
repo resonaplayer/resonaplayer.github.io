@@ -44,6 +44,7 @@ nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 92
 nav .in{display:flex;align-items:center;gap:26px;height:64px}
 nav a{text-decoration:none;font-weight:500;font-size:15px}.w{padding:10px 0}.w:hover{text-decoration:underline;text-underline-offset:5px}
 .logo{display:flex;align-items:center;gap:11px;font-size:19px!important;font-weight:700!important;margin-right:auto}
+.logo img{border-radius:25%}
 .snd{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;font-weight:500;padding:0 4px}
 .snd svg{width:24px;fill:currentColor}.snd .wa,.snd .mu{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.snd .wa,.snd.on .mu{display:none}.snd.on .wa{display:block}.snd.on{color:var(--hi)}
 
