@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://resonaplayer.github.io/sitemap.xml
