@@ -206,6 +206,9 @@ if (/iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1)) 
 else if (/Mac/.test(ua)) { get.textContent = 'Für den Mac laden'; get.href = '#download'; get2.textContent = 'Android und Linux'; }
 else if (/Linux/.test(ua) && !/Android/.test(ua)) { get.textContent = 'Für Linux laden'; get.href = '#download'; get2.textContent = 'Android und Mac'; }
 if (/Android/.test(ua)) $('get3').href = get.href;
+// Diese Links öffnen eine App auf dem iPad oder iPhone, anderswo würde nichts passieren
+const ios = /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
+$('ipad').addEventListener('click', e => { const a = e.target.closest('a'); if (!a || !/^(feather|sidestore|altstore):/.test(a.href)) return; if (!ios) { e.preventDefault(); $('insn').textContent = 'Das klappt nur auf dem iPad oder iPhone. Öffne die Seite dort und tippe noch einmal.'; } else $('insn').textContent = 'Passiert nichts? Dann fehlt die App noch auf diesem Gerät.'; });
 for (const b of document.querySelectorAll('.cmd button')) b.addEventListener('click', async () => { const t = b.previousElementSibling; try { await navigator.clipboard.writeText(t.textContent); b.textContent = 'Kopiert'; } catch { getSelection().selectAllChildren(t); b.textContent = 'Markiert'; } setTimeout(() => b.textContent = 'Kopieren', 1800); });
 
 // Neueste Versionen von GitHub holen; klappt das nicht, bleibt der feste Stand stehen.
@@ -217,5 +220,5 @@ fetch('https://api.github.com/repos/jackderganove-sudo/Resona/releases?per_page=
 // Die iPad-Version kommt aus derselben Quelle, die auch Feather und ESign lesen
 fetch('https://raw.githubusercontent.com/jackderganove-sudo/Resona/app-source/apps.json').then(r => r.json()).then(d => {
   const v = d.apps[0].versions[0]; if (!/^https:\/\/github\.com\/jackderganove-sudo\//.test(v.downloadURL)) return;
-  document.querySelector('.iv').textContent = v.version; $('ipa').href = v.downloadURL; document.querySelector('.is').textContent = Math.round(v.size / 1e6) + ' MB';
+  document.querySelector('.iv').textContent = v.version; $('ipa').href = v.downloadURL; for (const l of $('ins').children) l.href = l.dataset.to + v.downloadURL; document.querySelector('.is').textContent = Math.round(v.size / 1e6) + ' MB';
 }).catch(() => {});
