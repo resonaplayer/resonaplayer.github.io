@@ -104,8 +104,8 @@ net.addEventListener('click', e => { const r = e.target.closest('.it'); if (!r) 
 $('son').addEventListener('change', () => { if (!$('son').checked) return; const w = wait; wait = []; const last = new Map(w.map(x => [x[1], x])); for (const x of last.values()) send(...x); });
 
 // ---------- Icons
-const all = 'resona-midnight resona-light resona-mint resona-gold resona-violet resona-sunset resona-mono note-blue note-pink note-white note-neon note-disc notes-red notes-orange notes-green notes-violet notes-rainbow theme-vice theme-sakura theme-retro theme-frost theme-neon theme-depth theme-pixel theme-block theme-ramadan theme-kawaii'.split(' ');
-$('grid').innerHTML = all.map((n, i) => `<button type="button" data-n="${n}" aria-label="Icon ${n.replace(/^\w+-/, '')} wählen, ${i + 1} von ${all.length}"><img src="icons/${n}.svg" alt="" width="100" height="100"></button>`).join('');
+const all = 'resona-midnight resona-light resona-mint resona-gold resona-violet resona-sunset resona-mono note-blue note-pink note-white note-neon note-disc notes-red notes-orange notes-green notes-violet notes-rainbow theme-vice theme-sakura theme-retro theme-frost theme-neon theme-depth theme-pixel theme-block theme-ramadan theme-kawaii theme-dog'.split(' ');
+$('grid').innerHTML = all.map((n, i) => `<button type="button" data-n="${n}" aria-label="Icon ${n === 'theme-dog' ? 'Hündchen' : n.replace(/^\w+-/, '')} wählen, ${i + 1} von ${all.length}"><img src="icons/${n}.svg" alt="" width="100" height="100"></button>`).join('');
 const showIcon = () => { for (const b of $('grid').children) { const y = b.dataset.n === S.icon; b.classList.toggle('y', y); b.setAttribute('aria-pressed', y); } };
 // Das gewählte Icon trägt auch die Kopfleiste und der Browser-Tab
 function wearIcon() {
