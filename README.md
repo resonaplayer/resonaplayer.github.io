@@ -10,6 +10,7 @@ Seite über GitHub Pages online. Lokal ansehen: `python3 -m http.server`, dann <
 - `player.js`: gemeinsamer Player-Zustand für alle Geräte auf der Seite
 - `phone.js`: das bedienbare Resona im Handydisplay
 - `page.js`: alles drumherum (Rundgang, Equalizer, Sync, Icons, Downloads)
+- `app/`: echte Aufnahmen aus der Android-App (stumm, ohne private Angaben), Videos mit Standbild
 - `icons/`: App-Icons aus [Resona](https://github.com/jackderganove-sudo/Resona) (`ResonaIcons/svg`)
 - `fonts/`: Poppins (SIL Open Font License 1.1), auf lateinische Zeichen gekürzt
 

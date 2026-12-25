@@ -174,7 +174,7 @@ for (const l of links) part.observe($(l.hash.slice(1)));
 
 // ---------- Tastatur: Leertaste, Pfeile, L
 addEventListener('keydown', e => {
-  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,button,a,summary,select,textarea,#hg')) return;
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,button,a,summary,select,textarea,#hg,#rl')) return;
   const k = {' ': 0, ArrowLeft: 1, ArrowRight: 2, l: 3, L: 3}[e.key]; if (k === undefined || (k !== 0 && scrollY > innerHeight)) return;
   e.preventDefault(); [P.toggle, P.prev, () => P.next(), () => heroPhone.go(heroPhone.sc.dataset.pane === 'lyrics' ? 'player' : 'lyrics')][k]();
   const c = $('kbd').querySelectorAll('kbd')[k]; c.classList.add('y'); setTimeout(() => c.classList.remove('y'), 180);
@@ -222,3 +222,12 @@ fetch('https://raw.githubusercontent.com/jackderganove-sudo/Resona/app-source/ap
   const v = d.apps[0].versions[0]; if (!/^https:\/\/github\.com\/jackderganove-sudo\//.test(v.downloadURL)) return;
   document.querySelector('.iv').textContent = v.version; $('ipa').href = v.downloadURL; for (const l of $('ins').children) l.href = l.dataset.to + v.downloadURL; document.querySelector('.is').textContent = Math.round(v.size / 1e6) + ' MB';
 }).catch(() => {});
+
+// Echte Aufnahmen: laden und laufen nur, solange sie zu sehen sind
+const clips = [...document.querySelectorAll('#rl video')], rp = $('rp'); let clipsOn = !calm;
+const runClip = v => { if (clipsOn && v.seen) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); };
+const labelClips = () => { rp.textContent = clipsOn ? 'Videos anhalten' : 'Videos abspielen'; };
+const clipIo = new IntersectionObserver(es => { for (const e of es) { e.target.seen = e.isIntersecting; runClip(e.target); } }, {threshold: .3});
+clips.forEach(v => clipIo.observe(v));
+rp.addEventListener('click', () => { clipsOn = !clipsOn; labelClips(); clips.forEach(runClip); });
+labelClips();
