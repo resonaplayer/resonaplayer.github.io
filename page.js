@@ -1,4 +1,4 @@
-import {songs, byId, clock} from './songs.js';
+import {free, hits, byId} from './songs.js';
 import * as P from './player.js';
 import {levels} from './audio.js';
 import {Phone, Lyrics, ic, cov, setText} from './phone.js';
@@ -22,13 +22,13 @@ function layTour() {
 layTour(); wide.addEventListener('change', layTour);
 
 // ---------- Große Songtext-Bühne
-const L = new Lyrics($('lines'), .42); seen.set($('lines'), {tick: () => L.tick()}); vis.observe($('lines'));
+const L = new Lyrics($('lines'), .42, true); seen.set($('lines'), {tick: () => L.tick()}); vis.observe($('lines'));
 const seg = (el, items, pick, is) => { el.innerHTML = items.map(([t], i) => `<button type="button" data-i="${i}">${t}</button>`).join(''); const show = () => [...el.children].forEach((b, i) => { const y = is(items[i][1]); b.classList.toggle('y', y); b.setAttribute('aria-pressed', y); }); el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pick(items[b.dataset.i][1]); show(); } }); show(); return show; };
 seg($('styles'), ['Füllen', 'Glow', 'Bounce', 'Wave'].map(x => [x, x]), P.setStyle, x => x === S.style);
-$('voc').addEventListener('input', e => P.setVoice(e.target.value / 100));
+$('voc').addEventListener('input', e => { P.demo(); P.setVoice(e.target.value / 100); });
 
 // ---------- Cover-Reihe und Farbe
-$('picks').innerHTML = songs.map(s => `<button type="button" data-id="${s.id}" aria-label="${s.title} abspielen">${cov(s.id)}</button>`).join('');
+$('picks').innerHTML = hits.slice(0, 8).map(s => `<button type="button" data-id="${s.id}" aria-label="${s.title} abspielen">${cov(s.id)}</button>`).join('');
 $('picks').addEventListener('click', e => { const b = e.target.closest('button'); if (b) P.pick(b.dataset.id); });
 
 // ---------- Highlights: blättern von selbst, bis jemand eingreift
@@ -80,15 +80,15 @@ slp.addEventListener('input', () => P.setSleep(+slp.value)); setInterval(showSle
 
 // ---------- Tempo, Drop, nächster Song
 const showTempo = seg($('tempo'), [['Slowed', .8], ['Normal', 1], ['Sped up', 1.2]], P.setRate, r => r === S.rate), disc = document.querySelector('.disc');
-$('drop').addEventListener('click', () => { if (!S.playing) P.toggle(); P.seek(song().drop); }); $('nx').addEventListener('click', () => P.next());
-$('mr').addEventListener('click', e => { const r = $('mr').getBoundingClientRect(); P.seek((e.clientX - r.left) / r.width * song().dur); });
+$('drop').addEventListener('click', () => { P.demo(); if (!S.playing) P.toggle(); P.seek(song().drop); }); $('nx').addEventListener('click', () => song().hit ? P.demo() : P.next());
+$('mr').addEventListener('click', e => { const r = $('mr').getBoundingClientRect(); P.demo(); P.seek((e.clientX - r.left) / r.width * song().dur); });
 // Kurve: Lautstärke des Songs, mit dem Refrain als Spitze
-const hill = () => { const s = song(), n = s.wave.length, f = s.drop / s.dur * n, y = s.wave.map((_, i) => { let v = 0, g = 0; for (let k = -3; k <= 3; k++) { const x = s.wave[i + k]; if (x !== undefined) { v += x * (4 - Math.abs(k)); g += 4 - Math.abs(k); } } return 104 - v / g * .42 - 52 * Math.exp(-(((i - f - 1.5) / 3) ** 2)); });
+const hill = () => { const s = P.tune(), n = s.wave.length, f = s.drop / s.dur * n, y = s.wave.map((_, i) => { let v = 0, g = 0; for (let k = -3; k <= 3; k++) { const x = s.wave[i + k]; if (x !== undefined) { v += x * (4 - Math.abs(k)); g += 4 - Math.abs(k); } } return 104 - v / g * .42 - 52 * Math.exp(-(((i - f - 1.5) / 3) ** 2)); });
   $('mr').querySelector('path').setAttribute('d', `M0 120V${y[0].toFixed(1)}` + y.slice(1).map((v, i) => { const x = (i + 1) * 600 / (n - 1), a = i * 600 / (n - 1), m = (a + x) / 2; return `C${m.toFixed(1)} ${y[i].toFixed(1)} ${m.toFixed(1)} ${v.toFixed(1)} ${x.toFixed(1)} ${v.toFixed(1)}`; }).join('') + 'V120Z'); };
-const mark = $('mr').querySelector('i'); seen.set($('mr'), {tick: () => { mark.style.transform = `translateX(${P.pos() / song().dur * $('mr').clientWidth}px)`; }}); vis.observe($('mr'));
+const mark = $('mr').querySelector('i'); seen.set($('mr'), {tick: () => { mark.style.transform = `translateX(${P.tunePos() / P.tune().dur * $('mr').clientWidth}px)`; }}); vis.observe($('mr'));
 
 // ---------- Heimnetz-Sync: jedes Gerät hat eine eigene Liste, Änderungen reisen sichtbar
-const net = $('net'), devs = [...net.querySelectorAll('.dev')], names = ['Computer', 'iPad', 'Handy'], show4 = ['orange', 'farn', 'gold', 'petrol'], sets = devs.map(() => new Set(S.likes)); let wait = [];
+const net = $('net'), devs = [...net.querySelectorAll('.dev')], names = ['Computer', 'iPad', 'Handy'], show4 = [1, 2, 3, 4].map(i => hits[i].id), sets = devs.map(() => new Set(S.likes)); let wait = [];
 devs.forEach((d, k) => { d.firstElementChild.innerHTML = `<h4>${names[k]}</h4>` + show4.map(id => `<div class="it" data-id="${id}"><button type="button" class="go" aria-label="${byId[id].title} abspielen"><span>${cov(id)}</span><div><b>${byId[id].title}</b><small>${byId[id].artist}</small></div></button><button type="button" class="hb" aria-label="${byId[id].title} auf ${names[k]} gefällt mir">${ic('heart')}</button></div>`).join(''); });
 const paint = (k, id) => { for (const r of devs[k].querySelectorAll('.it')) if (!id || r.dataset.id === id) { const y = sets[k].has(r.dataset.id), h = r.querySelector('.hb'); h.classList.toggle('on', y); h.setAttribute('aria-pressed', y); } };
 devs.forEach((_, k) => paint(k));
@@ -125,12 +125,18 @@ const snd = document.querySelector('.snd'); snd.addEventListener('click', P.togg
 
 // ---------- Wer hier spielt: Künstler, Quelle und Lizenz
 const credit = s => `<a href="${s.url}">„${s.title}“ von ${s.artist}</a>, <a href="${s.licUrl}">${s.lic}</a>`;
-$('cred').innerHTML = songs.map(s => `<li>${credit(s)}</li>`).join('');
+$('cred').innerHTML = free.map(s => `<li>${credit(s)}</li>`).join('');
+
+$('by').addEventListener('click', e => { if (e.target.closest('button')) P.demo(); });
+
+// Die Seite trägt die Farben des Covers: bei den bekannten Songs aus hits.js, sonst aus style.css
+const tones = ['deep', 'field', 'mid', 'hi', 'tint'];
+function paintRoot(s) { root.dataset.cover = s.id; tones.forEach((t, i) => s.tones ? root.style.setProperty('--' + t, s.tones[i]) : root.style.removeProperty('--' + t)); }
 
 // ---------- Alles, was auf Änderungen hört
 function hear(w) {
   const s = song();
-  if (w === 'song') { root.dataset.cover = s.id; dk.querySelector('.dc').innerHTML = cov(s.id); setText(dk.querySelector('b'), s.title); setText(dk.querySelector('small'), s.artist); $('by').innerHTML = `Du hörst: ${credit(s)}`; $('voc').disabled = !s.lines.length; hill(); for (const b of $('picks').children) b.setAttribute('aria-pressed', b.dataset.id === s.id); disc.firstElementChild.innerHTML = cov(s.id); L.build(); }
+  if (w === 'song') { paintRoot(s); dk.querySelector('.dc').innerHTML = cov(s.id); setText(dk.querySelector('b'), s.title); setText(dk.querySelector('small'), s.artist); $('by').innerHTML = s.hit ? '<button type="button">Mit Ton anhören: ein freier Song</button>' : `Du hörst: ${credit(s)}`; $('voc').disabled = !P.tune().lines.length; hill(); for (const b of $('picks').children) b.setAttribute('aria-pressed', b.dataset.id === s.id); disc.firstElementChild.innerHTML = cov(s.id); L.build(); }
   if (w === 'play') { root.classList.toggle('run', S.playing); const b = dk.querySelector('[data-d=toggle]'); b.innerHTML = ic(S.playing ? 'pause' : 'play'); b.setAttribute('aria-label', S.playing ? 'Pause' : 'Abspielen'); }
   if (w === 'sound') { snd.classList.toggle('on', S.sound); snd.setAttribute('aria-pressed', S.sound); setText(snd.querySelector('span'), S.sound ? 'Ton aus' : 'Ton an'); }
   if (w === 'load') root.classList.toggle('load', S.loading);
@@ -187,7 +193,7 @@ if (!calm) {
   for (const t of ['pointerdown', 'keydown']) addEventListener(t, halt, {capture: true, passive: true});
   const nap = ms => new Promise(f => setTimeout(f, ms));
   const tap = async q => { const b = el.querySelector(q); if (!alive || !heroOn || document.hidden) return; const r = b.getBoundingClientRect(), h = fg.parentNode.getBoundingClientRect(); fg.style.transform = `translate(${r.left + r.width / 2 - h.left}px,${r.top + r.height / 2 - h.top}px)`; fg.classList.add('on'); await nap(950); if (!alive) return; fg.classList.add('tap'); mine = true; b.click(); mine = false; await nap(260); fg.classList.remove('tap'); };
-  setTimeout(async () => { for (const q of ['.low [data-a=lyrics]', '.low [data-a=queue]', '.low [data-a=queue]']) { await tap(q); await nap(q.includes('lyrics') ? 4200 : 2200); if (!alive) break; } fg.classList.remove('on'); }, 4500);
+  setTimeout(async () => { for (const q of ['.low [data-a=queue]', '.low [data-a=queue]', '.keys [data-a=next]']) { await tap(q); await nap(2200); if (!alive) break; } fg.classList.remove('on'); }, 4500);
 }
 
 // ---------- Zahlen zählen einmal hoch

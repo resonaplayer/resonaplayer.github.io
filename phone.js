@@ -1,5 +1,5 @@
 // Ein bedienbares Resona. Jedes Handy auf der Seite ist eine eigene Instanz, alle teilen sich den Player.
-import {songs, byId, where, clock} from './songs.js';
+import {hits, byId, where, clock} from './songs.js';
 import * as P from './player.js';
 const {S, song} = P;
 
@@ -12,7 +12,7 @@ const IC = {
   check:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.5 14.500L6 12l1.4-1.4 3.1 3.1 6.1-6.100L18 9z', sync:'M12 5V1L7 6l5 5V7a5 5 0 0 1 4.6 7l1.5 1.500A7 7 0 0 0 12 5zM7.4 10 5.9 8.500A7 7 0 0 0 12 19v4l5-5-5-5v4a5 5 0 0 1-4.6-7z', file:'M4 4h6l2 2h8v13H4zM13 9v4.300a2 2 0 1 0 1.5 2V11H17V9z',
 };
 export const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
-export const cov = id => `<svg class="cv" viewBox="0 0 200 200" aria-hidden="true"><use href="#c-${id}"/></svg>`;
+export const cov = id => byId[id].hit ? `<img class="cv" src="covers/${id}.webp" alt="" width="400" height="400" decoding="async">` : `<svg class="cv" viewBox="0 0 200 200" aria-hidden="true"><use href="#c-${id}"/></svg>`;
 const btn = (a, label, body, cls = '', extra = '') => `<button type="button" data-a="${a}" aria-label="${label}" class="${cls}" ${extra}>${body}</button>`;
 const row = (id, end = '') => `<div class="it" data-id="${id}">${btn('pick', byId[id].title + ' abspielen', `<span>${cov(id)}</span><div><b>${byId[id].title}</b><small>${byId[id].artist}</small></div>`, 'go')}${end}</div>`;
 const heart = id => btn('like', `${byId[id].title} gefällt mir`, ic('heart'), 'hb' + (S.likes.has(id) ? ' on' : ''), `aria-pressed="${S.likes.has(id)}"`);
@@ -20,18 +20,19 @@ export const setText = (el, t) => { if (el.textContent !== t) el.textContent = t
 
 // Songtext mit Wort-Takt, im Handy und auf der großen Bühne derselbe.
 export class Lyrics {
-  constructor(el, anchor = .3) { this.el = el; this.anchor = anchor; el.innerHTML = '<div class="roll"></div>'; this.roll = el.firstChild; this.l = this.w = -1; this.build();
-    el.addEventListener('click', e => { const b = e.target.closest('.ln'); if (b) P.seek(song().lines[b.dataset.l].t + .01); }); }
+  // stage: die große Bühne zeigt immer einen Song mit Text, auch wenn gerade ein Hit läuft
+  constructor(el, anchor = .3, stage = false) { this.el = el; this.anchor = anchor; this.song = stage ? P.tune : song; this.pos = stage ? P.tunePos : P.pos; el.innerHTML = '<div class="roll"></div>'; this.roll = el.firstChild; this.l = this.w = -1; this.build();
+    el.addEventListener('click', e => { const b = e.target.closest('.ln[data-l]'); if (b) { P.demo(); P.seek(song().lines[b.dataset.l].t + .01); } }); }
   build() {
-    const s = song(); this.id = s.id; this.l = this.w = -1;
+    const s = this.song(); this.id = s.id; this.l = this.w = -1;
     this.roll.innerHTML = s.lines.length ? s.lines.map((x, i) => `<button type="button" class="ln" data-l="${i}">${x.words.map(w => `<span>${w.w}</span>`).join(' ')}</button>`).join('')
-      : `<div class="ln on inst"><span>Dieser Song hat keinen Gesang</span></div>`;
+      : `<div class="ln on inst"><span>${s.hit ? 'Diesen Songtext zeigt dir Resona in der App' : 'Dieser Song hat keinen Gesang'}</span>${s.hit ? btn('demo', 'Songtext eines freien Songs ansehen', 'Beispiel ansehen') : ''}</div>`;
     this.tick();
   }
   tick(force) {
-    const s = song(); if (s.id !== this.id) return this.build();
+    const s = this.song(); if (s.id !== this.id) return this.build();
     if (!s.lines.length) { if (this.l < 0 || force) { this.l = 0; const e = this.roll.firstChild; this.roll.style.transform = `translate3d(0,${Math.round(this.el.clientHeight * this.anchor - e.offsetHeight / 2)}px,0)`; } return; }
-    const {l, w} = where(s, P.pos()); if (!force && l === this.l && w === this.w) return;
+    const {l, w} = where(s, this.pos()); if (!force && l === this.l && w === this.w) return;
     const lines = this.roll.children, ws = s.lines[l].words;
     if (l !== this.l || force) {
       if (this.l >= 0) { lines[this.l].classList.remove('on'); for (const x of lines[this.l].children) x.className = ''; }
@@ -46,7 +47,7 @@ export class Lyrics {
 let uid = 0;
 export class Phone {
   constructor(el, {screen = 'home', home = false} = {}) {
-    this.el = el; this.n = ++uid; this.mood = null; this.source = 'Alle'; this.stopAt = false; this.query = ''; this.list = null;
+    this.el = el; this.n = ++uid; this.mood = null; this.genres = [...new Set(hits.map(s => s.genre))].slice(0, 3); this.source = 'Alle'; this.stopAt = false; this.query = ''; this.list = null;
     el.classList.add('phone');
     el.innerHTML = `<i class="key a"></i><i class="key b"></i><div class="sc"><div class="desk"><div class="dclock"><b></b><span></span></div>
       <button type="button" class="widget" data-a="open-player" aria-label="Player öffnen"></button>
@@ -93,19 +94,19 @@ export class Phone {
   }
   renderAll() { this.now(true); this.home(); this.search(); this.lib(); this.queue(); this.state(); this.icon(); this.opts(); }
   home() {
-    const cur = song().id, picks = songs.filter(s => !this.mood || s.mood.includes(this.mood));
+    const cur = song().id, picks = hits.filter(s => !this.mood || s.genre === this.mood);
     this.$('[data-v=home]').innerHTML = `<div class="hd"><svg viewBox="200 180 650 660" aria-hidden="true"><circle cx="372" cy="512" r="130"/><path d="M504.5 300A250 250 0 0 1 504.5 724A32 32 0 0 1 470.6 669.7A186 186 0 0 0 470.6 354.3A32 32 0 0 1 504.5 300ZM597 243.9A350 350 0 0 1 597 780.1A32 32 0 0 1 555.8 731.1A286 286 0 0 0 555.8 292.9A32 32 0 0 1 597 243.9ZM706 211A450 450 0 0 1 706 813A32 32 0 0 1 659 770A386 386 0 0 0 659 254A32 32 0 0 1 706 211Z"/></svg>Resona${btn('homemenu', 'Zufällig abspielen', ic('more'), 'opt')}</div>
-      <div class="chips">${['Ruhig', 'Gute Laune', 'Energie'].map(m => btn('mood', m, m, m === this.mood ? 'y' : '', `data-x="${m}" aria-pressed="${m === this.mood}"`)).join('')}</div>
+      <div class="chips">${this.genres.map(m => btn('mood', m, m, m === this.mood ? 'y' : '', `data-x="${m}" aria-pressed="${m === this.mood}"`)).join('')}</div>
       <h4>Schnelle Auswahl</h4><div class="car">${picks.map(s => btn('pick', s.title + ' abspielen', `${cov(s.id)}<p>${s.title}<small>${s.artist}</small></p>`, 'cd', `data-id="${s.id}"`)).join('')}</div>
       <h4>Weiterhören</h4><div class="car keep">${S.recent.filter(x => x !== cur).slice(0, 4).map(id => btn('pick', byId[id].title + ' abspielen', `<span>${cov(id)}</span><div><b>${byId[id].title}</b><small>${byId[id].artist} • ${clock(byId[id].dur)}</small></div><i>${ic('play')}</i>`, 'kc', `data-id="${id}"`)).join('')}</div>`;
   }
   search() {
-    const q = this.query.trim().toLowerCase(), hit = songs.filter(s => (this.source === 'Alle' || s.artist === this.source) && (!q || (s.title + ' ' + s.artist + ' ' + s.lines.map(l => l.words.map(w => w.w).join(' ')).join(' ')).toLowerCase().includes(q)));
-    this.$('[data-c=src]').innerHTML = ['Alle', ...new Set(songs.map(s => s.artist))].map(m => btn('src', m, m, m === this.source ? 'y' : '', `data-x="${m}" aria-pressed="${m === this.source}"`)).join('');
-    this.$('.res').innerHTML = hit.length ? hit.map(s => row(s.id, heart(s.id))).join('') : '<p class="none">Nichts gefunden. Probier „cowboy“ oder „radio“.</p>';
+    const q = this.query.trim().toLowerCase(), hit = hits.filter(s => (this.source === 'Alle' || s.artist === this.source) && (!q || (s.title + ' ' + s.artist).toLowerCase().includes(q)));
+    this.$('[data-c=src]').innerHTML = ['Alle', ...hits.slice(0, 5).map(s => s.artist)].map(m => btn('src', m, m, m === this.source ? 'y' : '', `data-x="${m}" aria-pressed="${m === this.source}"`)).join('');
+    this.$('.res').innerHTML = hit.length ? hit.map(s => row(s.id, heart(s.id))).join('') : `<p class="none">Nichts gefunden. Probier „${hits[0].artist}“.</p>`;
   }
   lib() {
-    const v = this.$('[data-v=lib]'), sets = {like: ['Lieblingssongs', 'heart', [...S.likes]], off: ['Offline', 'check', ['petrol', 'farn', 'blau']], cache: ['Im Cache', 'sync', [song().id, ...S.recent]], file: ['Lokale Dateien', 'file', ['gold', 'farn']], top: ['Meine Top 50', 'up', songs.map(s => s.id)]};
+    const v = this.$('[data-v=lib]'), sets = {like: ['Lieblingssongs', 'heart', [...S.likes]], off: ['Offline', 'check', [2, 7, 9].map(i => hits[i].id)], cache: ['Im Cache', 'sync', [...new Set([song().id, ...S.recent])]], file: ['Lokale Dateien', 'file', [10, 11].map(i => hits[i].id)], top: ['Meine Top 50', 'up', hits.map(s => s.id)]};
     if (this.list) { const [t, , ids] = sets[this.list]; v.innerHTML = `<div class="hd">${btn('unlist', 'Zurück', ic('back'))}${t}</div>${ids.length ? ids.map(id => row(id, heart(id))).join('') : '<p class="none">Tippe irgendwo auf ein Herz, dann steht der Song hier.</p>'}`; return; }
     const note = {like: S.likes.size + ' Titel', off: 'Heruntergeladen', cache: 'Sofortige Wiedergabe', file: 'Auf dem Gerät', top: 'Alle Zeiten'};
     v.innerHTML = `<div class="hd">Bibliothek</div><div class="tiles">${Object.entries(sets).map(([k, [t, i]]) => btn('list', t, `<i>${ic(i)}</i><b>${t}</b><small>${note[k]}</small>`, k, `data-x="${k}"`)).join('')}</div>
@@ -178,9 +179,9 @@ export class Phone {
         sheet: () => { c.add('sheeton'); this.opts(); this.inert(); }, unsheet: () => { c.remove('sheeton'); this.inert(); },
         mood: () => { this.mood = this.mood === x ? null : x; this.keep(() => this.home()); }, src: () => { this.source = x; this.keep(() => this.search()); },
         list: () => { this.list = x; this.lib(); this.$('[data-v=lib]').scrollTop = 0; }, unlist: () => { this.list = null; this.lib(); },
-        homemenu: () => { const o = songs.filter(s => s.id !== song().id); P.pick(o[Math.random() * o.length | 0].id); },
+        homemenu: () => { const o = hits.filter(s => s.id !== song().id); P.pick(o[Math.random() * o.length | 0].id); },
         drop: () => { if (!S.playing) P.toggle(); P.seek(song().drop); c.remove('sheeton'); this.inert(); }, stopafter: () => P.setStopAfter(!S.stopAfter),
-        shuffle: () => { c.remove('sheeton'); this.inert(); const o = songs.filter(s => s.id !== song().id); P.pick(o[Math.random() * o.length | 0].id); },
+        demo: P.demo, shuffle: () => { c.remove('sheeton'); this.inert(); const o = hits.filter(s => s.id !== song().id); P.pick(o[Math.random() * o.length | 0].id); },
         rate: () => P.setRate(+x), sleep: () => P.setSleep(+x),
         desk: () => { if (c.contains('sheeton')) { c.remove('sheeton'); return this.inert(); } c.add('out'); this.inert(); }, launch: () => { c.remove('out'); this.inert(); },
       })[b.dataset.a]?.();

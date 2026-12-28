@@ -5,6 +5,8 @@ Seite über GitHub Pages online. Lokal ansehen: `python3 -m http.server`, dann <
 
 - `index.html`, `style.css`: Aufbau und Aussehen, dazu die gezeichneten Cover als SVG-Symbole
 - `songs.js`: Songs mit Quelle, Lizenz, Songtext und Wortzeiten
+- `hits.js`: feste Auswahl bekannter Songs für die Displays, mit den Farben aus dem Cover. Sie laufen ohne Ton
+- `covers/`: die Album-Cover dazu (Rechte bei den Inhabern, Abruf über das Cover Art Archive)
 - `music/`: je Song die Begleitung und, falls es Gesang gibt, der Gesang als eigene MP3
 - `audio.js`: lädt und spielt beide Spuren, dazu Equalizer und Pegel
 - `player.js`: gemeinsamer Player-Zustand für alle Geräte auf der Seite
