@@ -12,7 +12,7 @@ const IC = {
   check:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.5 14.500L6 12l1.4-1.4 3.1 3.1 6.1-6.100L18 9z', sync:'M12 5V1L7 6l5 5V7a5 5 0 0 1 4.6 7l1.5 1.500A7 7 0 0 0 12 5zM7.4 10 5.9 8.500A7 7 0 0 0 12 19v4l5-5-5-5v4a5 5 0 0 1-4.6-7z', file:'M4 4h6l2 2h8v13H4zM13 9v4.300a2 2 0 1 0 1.5 2V11H17V9z',
 };
 export const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
-export const cov = id => byId[id].hit ? `<img class="cv" src="covers/${id}.webp" alt="" width="400" height="400" decoding="async">` : `<svg class="cv" viewBox="0 0 200 200" aria-hidden="true"><use href="#c-${id}"/></svg>`;
+export const cov = id => byId[id].hit ? `<img class="cv" src="covers/${id}.webp" alt="" width="400" height="400" decoding="async" draggable="false">` : `<svg class="cv" viewBox="0 0 200 200" aria-hidden="true"><use href="#c-${id}"/></svg>`;
 const btn = (a, label, body, cls = '', extra = '') => `<button type="button" data-a="${a}" aria-label="${label}" class="${cls}" ${extra}>${body}</button>`;
 const row = (id, end = '') => `<div class="it" data-id="${id}">${btn('pick', byId[id].title + ' abspielen', `<span>${cov(id)}</span><div><b>${byId[id].title}</b><small>${byId[id].artist}</small></div>`, 'go')}${end}</div>`;
 const heart = id => btn('like', `${byId[id].title} gefällt mir`, ic('heart'), 'hb' + (S.likes.has(id) ? ' on' : ''), `aria-pressed="${S.likes.has(id)}"`);
