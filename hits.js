@@ -14,5 +14,8 @@ export default [
   {"id": "s-the-less-i-know-the-better", "title": "The Less I Know the Better", "artist": "Tame Impala", "genre": "Alternative", "dur": 216, "tones": ["#1c1121", "#654871", "#82648f", "#e3cfeb", "#f2e9f5"]},
   {"id": "s-viva-la-vida", "title": "Viva la Vida", "artist": "Coldplay", "genre": "Rock", "dur": 241, "tones": ["#231105", "#77482c", "#956547", "#f1d0bd", "#f8eae2"]},
   {"id": "s-dreams", "title": "Dreams", "artist": "Fleetwood Mac", "genre": "Rock", "dur": 247, "tones": ["#171610", "#585646", "#757262", "#dad8cd", "#eeede8"]},
+  {"id": "s-good-luck-babe", "title": "Good Luck, Babe!", "artist": "Chappell Roan", "genre": "Pop", "dur": 218, "tones": ["#1d0e26", "#6f398c", "#8e53b0", "#e8cafc", "#f3e8fa"]},
   {"id": "s-don-t-stop-me-now", "title": "Don't Stop Me Now", "artist": "Queen", "genre": "Rock", "dur": 210, "tones": ["#191417", "#5d5157", "#7a6e73", "#ddd5d9", "#efeced"]},
+  {"id": "s-believer", "title": "Believer", "artist": "Imagine Dragons", "genre": "Rock", "dur": 204, "tones": ["#001926", "#075e7b", "#2d7b9b", "#b4dff4", "#def0f9"]},
+  {"id": "s-shape-of-you", "title": "Shape of You", "artist": "Ed Sheeran", "genre": "Pop", "dur": 234, "tones": ["#001928", "#045d81", "#0c7ba9", "#abe0ff", "#ddf0fc"]},
 ];
